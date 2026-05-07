@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Symptom Checker - Your AI Healthcare Assistant</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='styles.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- Startup Overlay -->
+    <div id="startupOverlay" class="startup-overlay">
+        <div class="startup-card">
+            <div class="startup-icon">
+                <i class="fas fa-robot"></i>
+            </div>
+            <h1><i class="fas fa-heartbeat"></i> Healthcare Symptom Checker</h1>
+            <p class="startup-subtitle">Your AI Healthcare Assistant</p>
+            <p class="startup-description">Get instant medical advice, symptom analysis, and health guidance powered by advanced AI</p>
+            <button class="btn btn-primary btn-lg startup-btn" onclick="startChat()">
+                <i class="fas fa-play"></i> Get Started
+            </button>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1><i class="fas fa-heartbeat"></i> Healthcare Symptom Checker</h1>
+            <p>Your AI Healthcare Assistant</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Chat Container -->
+            <div class="chat-container" id="chatContainer">
+                <!-- Messages will be dynamically added here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Input Area -->
+    <div class="input-area" id="inputArea">
+        <div class="container">
+            <div class="input-wrapper">
+                <select class="features-dropdown" onchange="handleFeatureSelect(event)">
+                    <option value="">Features ▼</option>
+                    <option value="image">📷 Image Analysis</option>
+                    <option value="symptom">📋 Symptom Checker</option>
+                    <option value="clear">🗑️ Clear Chat</option>
+                </select>
+                
+                <input type="text" 
+                       class="form-control message-input" 
+                       id="messageInput" 
+                       placeholder="Describe your symptoms or ask a health question..."
+                       onkeypress="handleKeyPress(event)">
+                
+                <button class="btn btn-primary btn-send" onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+                
+                <button class="btn btn-icon mic-btn" onclick="toggleVoice()" id="voiceBtn" title="Voice input">
+                    <i class="fas fa-microphone"></i>
+                </button>
+                
+                <button class="voice-toggle-btn" onclick="toggleVoiceOutput()">
+                    <i class="fas fa-volume-mute" id="voiceIcon"></i>
+                    <span id="voiceLabel">Voice: OFF</span>
+                </button>
+            </div>
+            <div class="voice-indicator" id="voiceIndicator" style="display: none;">
+                <div class="voice-wave">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <span class="voice-text">Listening...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div class="container">
+            <div class="disclaimer">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span><strong>Important:</strong> This chatbot provides general health information only. Always consult a healthcare professional for medical advice. In case of emergency, call 999 immediately.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Image Upload Modal -->
+    <div class="modal fade" id="imageUploadModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">📷 Upload Medical Image</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small mb-3">
+                        <i class="fas fa-info-circle"></i> Upload a clear photo of your symptom or health concern for AI analysis.
+                    </p>
+                    
+                    <div id="uploadArea" class="upload-area">
+                        <i class="fas fa-cloud-upload-alt fa-3x mb-3"></i>
+                        <p>Click to upload or drag and drop</p>
+                        <p class="text-muted small">PNG, JPG up to 10MB</p>
+                    </div>
+                    
+                    <div id="imagePreview" style="display: none;">
+                        <img id="previewImg" class="img-fluid rounded">
+                        <button class="btn btn-sm btn-danger mt-2" onclick="removeImage()">
+                            <i class="fas fa-times"></i> Remove
+                        </button>
+                    </div>
+                    
+                    <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="analyzeImage()">
+                        <i class="fas fa-search"></i> Analyze Image
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Symptom Checker Modal -->
+    <div class="modal fade" id="symptomCheckerModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-list-check"></i> Symptom Checker</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="symptomWizard">
+                        <div class="wizard-progress" id="wizardProgress">
+                            <!-- Progress indicator will be added dynamically -->
+                        </div>
+                        <div class="wizard-content" id="wizardContent">
+                            <!-- Wizard steps will be added dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
